@@ -1,13 +1,90 @@
-/* 1. 设置全局背景图片 */
-body, #root {
-    background-image: url('https://i.imgur.com/UryfUxW.jpeg') !important;
+/* =====================================================
+   Clash Verge Rev 2.5.x 全局半透明玻璃主题
+   （以“首页”的 75% 半透明毛玻璃卡片为统一基准）
+
+   重要技术说明：
+   Clash Verge 2.5.x 会将注入的 CSS 包裹在
+   @scope ([data-css-injection-root]) to (...) 中执行。
+   在 @scope 内部单写 :root 会被浏览器当作后代选择器
+   (:scope :root) 而失效，因此变量必须声明在 :scope, :root 上。
+   ===================================================== */
+
+/* 0. 玻璃质感统一参数（想调透明度只改这里） */
+:scope,
+:root,
+body {
+    --bg-image: url('https://img.asahisan.top/18.png');
+    --glass-bg: rgba(255, 255, 255, 0.55);
+    --glass-bg-hover: rgba(255, 255, 255, 0.88);
+    --glass-bg-strong: rgba(255, 255, 255, 0.88);
+    --glass-border: rgba(255, 255, 255, 0.55);
+    --glass-bar: rgba(255, 255, 255, 0.5);
+    --glass-input: rgba(255, 255, 255, 0.55);
+    --glass-inner: rgba(255, 255, 255, 0.18);
+    --glass-inner-btn: rgba(255, 255, 255, 0.35);
+    --glass-inner-btn-hover: rgba(255, 255, 255, 0.55);
+    --glass-selected: color-mix(in srgb, var(--primary-main, #5b5c9d) 16%, rgba(255, 255, 255, 0.82));
+    --glass-btn-text: #333333;
+    --glass-selected-text: #007aff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :scope,
+    :root,
+    body {
+        --glass-bg: rgba(0, 0, 0, 0.65);
+        --glass-bg-hover: rgba(0, 0, 0, 0.78);
+        --glass-bg-strong: rgba(0, 0, 0, 0.78);
+        --glass-border: rgba(255, 255, 255, 0.15);
+        --glass-bar: rgba(0, 0, 0, 0.4);
+        --glass-input: rgba(0, 0, 0, 0.45);
+        --glass-inner: rgba(255, 255, 255, 0.06);
+        --glass-inner-btn: rgba(255, 255, 255, 0.08);
+        --glass-inner-btn-hover: rgba(255, 255, 255, 0.16);
+        --glass-selected: color-mix(in srgb, var(--primary-main, #5b5c9d) 32%, rgba(0, 0, 0, 0.68));
+        --glass-btn-text: #ffffff;
+        --glass-selected-text: #90caf9;
+    }
+}
+
+/* 1. 全局背景图片 */
+body {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+/* 底层：模糊 cover，填满窗口边缘留白 */
+body::before {
+    content: "" !important;
+    position: fixed !important;
+    inset: -10% !important;
+    z-index: -2 !important;
+    background-image: var(--bg-image) !important;
     background-size: cover !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
+    filter: blur(24px) !important;
 }
 
-/* 2. 击穿底层遮挡 */
+/* 上层：清晰 contain，完整显示原图 */
+body::after {
+    content: "" !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: -1 !important;
+    background-image: var(--bg-image) !important;
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+}
+
+#root {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+/* 2. 击穿底层页面容器的默认实心底色 */
 .MuiPaper-root.layout,
 .layout-content,
 .layout-content__right,
@@ -23,300 +100,163 @@ body, #root {
     box-shadow: none !important;
 }
 
-/* ★★★ 暴力清除主内容区所有的默认 Box 背景 ★★★ */
+/* 清除内容区普通布局 Box 的默认底色，再按卡片组件恢复玻璃底 */
 .base-content .MuiBox-root {
     background-color: transparent !important;
 }
 
-/* -----------------------------------------
-   3. 浅色模式（默认半透明样式）
-   ----------------------------------------- */
-.layout-content__left {              
-    background-color: rgba(255, 255, 255, 0.5) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.3) !important;
+/* 3. 左侧导航栏 / 顶部标题栏 / 输入框与下拉框 */
+.layout-content__left {
+    background-color: var(--glass-bar) !important;
+    border-right: 1px solid var(--glass-border) !important;
 }
 
 .base-page > header {
-    background-color: rgba(255, 255, 255, 0.5) !important;
-    position: relative !important; 
+    background-color: var(--glass-bar) !important;
+    position: relative !important;
 }
 
 .base-page > header::before {
     content: "" !important;
     position: absolute !important;
-    bottom: 100% !important; 
+    bottom: 100% !important;
     left: 0 !important;
     right: 0 !important;
-    height: 50px !important; 
-    background-color: rgba(255, 255, 255, 0.5) !important; 
-    pointer-events: none !important; 
+    height: 50px !important;
+    background-color: var(--glass-bar) !important;
+    pointer-events: none !important;
 }
 
 .MuiInputBase-root {
-    background-color: rgba(255, 255, 255, 0.5) !important;
+    background: var(--glass-input) !important;
+    background-color: var(--glass-input) !important;
 }
 
-/* ★★★ 护盾：保护主卡片与普通按钮 ★★★ */
+/* =====================================================
+   4. 各页面玻璃卡片（统一为首页同款半透明玻璃）
+   ===================================================== */
+
+/* 首页卡片、设置页四组卡片、订阅页底部“全局扩展”、代理页分组与节点、订阅卡片、链式代理面板、普通按钮 */
 #root [class*="MuiGrid-grid-xs-"] > .MuiBox-root,
-#root .MuiCard-root,
+#root .base-content .MuiBox-root[aria-selected],
+#root .base-content [data-index] .MuiListItemButton-root,
+#root .base-content > .MuiBox-root > .MuiBox-root > .MuiPaper-root,
 #root .MuiButton-root:not(.MuiListItemButton-root) {
-    background-color: rgba(255, 255, 255, 0.75) !important;
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    background: var(--glass-bg) !important;
+    background-color: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
     border-radius: 8px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important; 
 }
 
-.MuiButton-containedPrimary,
-.MuiButton-contained {
-    color: #333333 !important; 
-}
-
-/* ★★★ 护盾：保护虚拟列表里的卡片（代理页面）★★★ */
-#root [data-testid="virtuoso-item-list"] .MuiListItemButton-root,
-#root [data-testid="virtuoso-item-list"] > div > .MuiBox-root {
-    background: rgba(255, 255, 255, 0.75) !important;       
-    background-color: rgba(255, 255, 255, 0.75) !important; 
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-    border-radius: 8px !important; 
-    margin-bottom: 4px !important; 
-    padding: 8px !important; 
-}
-
-/* =========================================
-   ★★★ 连接页面表格背景修复（浅色模式）★★★
-
-   锚点：button[aria-label="列设置"] 与滚动容器同级，
-   语义 aria-label 不含随机 hash，跨版本稳定。
-   DOM 结构：
-     .wrapper (flex)
-       button[aria-label="列设置"]   ← 锚点
-       .MuiBox-root                  ← scroll 容器（~）
-         .MuiBox-root                ← 内层容器（>）
-           .MuiBox-root:first-child  ← 表头行
-           .MuiBox-root:last-child   ← 数据行父容器
-             .MuiBox-root            ← 每条连接行
-   ========================================= */
-
-/* 表头行 */
-button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:first-child {
-    background-color: rgba(255, 255, 255, 0.85) !important;
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+/* 测试（流媒体解锁）页卡片：保留左侧 4px 状态色条 */
+#root .MuiCard-root {
+    background: var(--glass-bg) !important;
+    background-color: var(--glass-bg) !important;
+    border-top: 1px solid var(--glass-border) !important;
+    border-right: 1px solid var(--glass-border) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
     border-radius: 8px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
-    margin-bottom: 4px !important;
 }
 
-/* 表头行内子元素透明 */
-button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:first-child .MuiBox-root {
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
+/* 列表型页面（规则 / 日志 / 连接-列表 / 连接-表格）与空状态面板 */
+#root .base-content > div:not([class])[style*="overflow: auto"],
+#root .base-content > div:not([class]) > div[style*="overflow: auto"],
+#root .base-content > .MuiBox-root:has(> svg.MuiSvgIcon-root) {
+    background: var(--glass-bg) !important;
+    background-color: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 8px !important;
 }
 
-/* 数据行父容器透明 */
-button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:last-child {
+#root .base-content > div:not([class])[style*="overflow: auto"],
+#root .base-content > div:not([class]) > div[style*="overflow: auto"] {
+    margin: 0 10px 10px !important;
+}
+
+#root .base-content > .MuiBox-root:has(> svg.MuiSvgIcon-root) {
+    width: calc(100% - 20px) !important;
+    margin: 0 10px 10px !important;
+}
+
+/* 连接页表格视图的吸顶表头 */
+#root .base-content div[style*="position: sticky"] > div[style*="background-color"] {
+    background-color: var(--glass-bg-strong) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+}
+
+/* 卡片内部嵌套的布局 Box 保持透明，避免多层白底叠加 */
+#root [class*="MuiGrid-grid-xs-"] > .MuiBox-root .MuiBox-root,
+#root .base-content [data-index] .MuiListItemButton-root .MuiBox-root {
     background-color: transparent !important;
 }
 
-/* 每一条连接行 */
-button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:last-child > .MuiBox-root {
-    background-color: rgba(255, 255, 255, 0.75) !important;
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-    border-radius: 8px !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
-    margin-bottom: 2px !important;
+/* 首页卡片内部的实心白/灰子组件透明化：
+   1) 流量折线图面板（Paper elevation0 内含 canvas）与两条蓝框状态说明条（div.MuiTypography-caption） */
+#root [class*="MuiGrid-grid-xs-"] > .MuiBox-root .MuiPaper-elevation0:has(canvas),
+#root [class*="MuiGrid-grid-xs-"] > .MuiBox-root div.MuiTypography-caption {
+    background: var(--glass-inner) !important;
+    background-color: var(--glass-inner) !important;
 }
 
-/* 连接行内子元素透明 */
-button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:last-child > .MuiBox-root .MuiBox-root {
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
+/* 2) 网络设置（虚拟网卡模式/系统代理）与代理模式（规则/全局/直连）中未选中的按钮（Paper elevation0，排除底部 6 个彩色统计小卡） */
+#root [class*="MuiGrid-grid-xs-"] > .MuiBox-root .MuiPaper-elevation0:not(:has(.MuiGrid-container)):not(:has(canvas)) {
+    background: var(--glass-inner-btn) !important;
+    background-color: var(--glass-inner-btn) !important;
+    border: 1px solid var(--glass-border) !important;
 }
 
-/* =========================================
-   ★★★ 选中节点高亮（浅色模式）★★★
-   ========================================= */
+#root [class*="MuiGrid-grid-xs-"] > .MuiBox-root .MuiPaper-elevation0:not(:has(.MuiGrid-container)):not(:has(canvas)):hover {
+    background: var(--glass-inner-btn-hover) !important;
+    background-color: var(--glass-inner-btn-hover) !important;
+}
 
-/* 选中态：仅文字颜色高亮，卡片背景不变 */
-#root [data-testid="virtuoso-item-list"] .MuiListItemButton-root.Mui-selected,
-#root [data-testid="virtuoso-item-list"] .MuiListItemButton-root.Mui-selected * {
-    color: #0d47a1 !important;
+/* 3) 流量图悬浮提示框保持可读半透明底 */
+#root [class*="MuiGrid-grid-xs-"] > .MuiBox-root div[style*="z-index: 1000"] {
+    background-color: var(--glass-bg-strong) !important;
+}
+
+/* 4) 未开启状态的胶囊开关轨道与下拉弹出菜单半透明化 */
+#root .MuiSwitch-switchBase:not(.Mui-checked) + .MuiSwitch-track {
+    background-color: rgba(120, 120, 130, 0.32) !important;
+}
+
+.MuiPopper-root .MuiPaper-root,
+.MuiPopover-paper,
+.MuiMenu-paper {
+    background-color: var(--glass-bg-strong) !important;
+}
+
+/* 5. 悬停反馈 */
+#root .base-content [data-index] .MuiListItemButton-root:hover,
+#root .base-content .MuiBox-root[aria-selected]:hover,
+#root .MuiCard-root:hover {
+    background: var(--glass-bg-hover) !important;
+    background-color: var(--glass-bg-hover) !important;
+}
+
+/* 6. 选中态（代理选中节点 / 当前激活订阅 / 激活态按钮） */
+#root .base-content [data-index] .MuiListItemButton-root.Mui-selected,
+#root .base-content .MuiBox-root[aria-selected="true"] {
+    background: var(--glass-selected) !important;
+    background-color: var(--glass-selected) !important;
+    border-left: 3px solid var(--primary-main) !important;
+}
+
+#root .base-content [data-index] .MuiListItemButton-root.Mui-selected,
+#root .base-content [data-index] .MuiListItemButton-root.Mui-selected * {
+    color: var(--glass-selected-text) !important;
     font-weight: 600 !important;
 }
 
-/* -----------------------------------------
-   4. 深色模式适配（@media prefers-color-scheme）
-   ----------------------------------------- */
-@media (prefers-color-scheme: dark) {
-    .layout-content__left {              
-        background-color: rgba(0, 0, 0, 0.4) !important;
-        border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
-    }
-    .base-page > header,
-    .MuiInputBase-root {
-        background-color: rgba(0, 0, 0, 0.4) !important;
-    }
-    .base-page > header::before {
-        background-color: rgba(0, 0, 0, 0.4) !important;
-    }
-    #root [class*="MuiGrid-grid-xs-"] > .MuiBox-root,
-    #root .MuiCard-root,
-    #root .MuiButton-root:not(.MuiListItemButton-root) {
-        background-color: rgba(0, 0, 0, 0.65) !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    }
-    .MuiButton-containedPrimary,
-    .MuiButton-contained {
-        color: #ffffff !important; 
-    }
-    #root [data-testid="virtuoso-item-list"] .MuiListItemButton-root,
-    #root [data-testid="virtuoso-item-list"] > div > .MuiBox-root {
-        background: rgba(0, 0, 0, 0.65) !important;       
-        background-color: rgba(0, 0, 0, 0.65) !important; 
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    }
-
-    /* 深色模式：选中节点仅文字高亮 */
-    #root [data-testid="virtuoso-item-list"] .MuiListItemButton-root.Mui-selected,
-    #root [data-testid="virtuoso-item-list"] .MuiListItemButton-root.Mui-selected * {
-        color: #90caf9 !important;
-        font-weight: 600 !important;
-    }
-
-    /* 深色模式：连接页面表格背景修复 */
-    button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:first-child {
-        background-color: rgba(0, 0, 0, 0.7) !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
-        border-radius: 8px !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
-        margin-bottom: 4px !important;
-    }
-    button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:first-child .MuiBox-root {
-        background-color: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-    }
-    button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:last-child {
-        background-color: transparent !important;
-    }
-    button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:last-child > .MuiBox-root {
-        background-color: rgba(0, 0, 0, 0.65) !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
-        border-radius: 8px !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
-        margin-bottom: 2px !important;
-    }
-    button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:last-child > .MuiBox-root .MuiBox-root {
-        background-color: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-    }
-}
-
-/* -----------------------------------------
-   4b. 深色模式适配（data-theme / data-mui-color-scheme）
-   ----------------------------------------- */
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) .layout-content__left {              
-    background-color: rgba(0, 0, 0, 0.4) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
-}
-
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) .base-page > header,
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) .MuiInputBase-root {
-    background-color: rgba(0, 0, 0, 0.4) !important;
-}
-
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) .base-page > header::before {
-    background-color: rgba(0, 0, 0, 0.4) !important;
-}
-
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) #root [class*="MuiGrid-grid-xs-"] > .MuiBox-root,
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) #root .MuiCard-root,
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) #root .MuiButton-root:not(.MuiListItemButton-root) {
-    background-color: rgba(0, 0, 0, 0.65) !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-}
-
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) .MuiButton-containedPrimary,
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) .MuiButton-contained {
-    color: #ffffff !important; 
-}
-
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) #root [data-testid="virtuoso-item-list"] .MuiListItemButton-root,
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"]) #root [data-testid="virtuoso-item-list"] > div > .MuiBox-root {
-    background: rgba(0, 0, 0, 0.65) !important;       
-    background-color: rgba(0, 0, 0, 0.65) !important; 
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-}
-
-/* data-theme：选中节点仅文字高亮 */
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"])
-    #root [data-testid="virtuoso-item-list"] .MuiListItemButton-root.Mui-selected,
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"])
-    #root [data-testid="virtuoso-item-list"] .MuiListItemButton-root.Mui-selected * {
-    color: #90caf9 !important;
+#root .MuiButton-root.MuiButton-contained:not(.MuiListItemButton-root) {
+    background: var(--glass-selected) !important;
+    background-color: var(--glass-selected) !important;
+    color: var(--glass-selected-text) !important;
     font-weight: 600 !important;
 }
 
-/* data-theme：连接页面表格背景修复 */
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"])
-    button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:first-child {
-    background-color: rgba(0, 0, 0, 0.7) !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    border-radius: 8px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
-    margin-bottom: 4px !important;
-}
-
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"])
-    button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:first-child .MuiBox-root {
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-}
-
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"])
-    button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:last-child {
-    background-color: transparent !important;
-}
-
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"])
-    button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:last-child > .MuiBox-root {
-    background-color: rgba(0, 0, 0, 0.65) !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    border-radius: 8px !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
-    margin-bottom: 2px !important;
-}
-
-:is(html[data-theme="dark"], html.dark, [data-mui-color-scheme="dark"])
-    button[aria-label="列设置"] ~ .MuiBox-root > .MuiBox-root > .MuiBox-root:last-child > .MuiBox-root .MuiBox-root {
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-}
-
-/* -----------------------------------------
-   5. 通用强制清理规则
-   ----------------------------------------- */
-#root [class*="MuiGrid-grid-xs-"] > .MuiBox-root .MuiBox-root {
-    background-color: transparent !important;
-}
-
-/* 精准剥离代理页面的双层重叠 */
-#root [data-testid="virtuoso-item-list"] > div > .MuiBox-root:has(.MuiListItemButton-root) {
-    background: transparent !important;
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-}
-
-#root [data-testid="virtuoso-item-list"] > div > .MuiBox-root .MuiBox-root {
-    background-color: transparent !important;
-}
-
+/* 7. 左侧菜单按钮自身保持透明 */
 .the-menu .MuiListItemButton-root {
     background: transparent !important;
     background-color: transparent !important;
